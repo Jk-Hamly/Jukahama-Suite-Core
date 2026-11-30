@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: Jukahama Suite - Core
+## IconTexture: Interface\Icons\INV_Misc_Gear_01
+## Notes: Core for the Jukahama interface suite: settings window, shared style and movers for its modules.
+## Version: 0.1.8
+## SavedVariables: JukahamaDB
+## Group: Jukahama_Suite_Core
+
+Core.lua
+Style.lua
+Defaults.lua
+Database.lua
+Events.lua
+Combat.lua
+Bindings.lua
+Movers.lua
+Commands.lua
+Options.lua
+Credits.lua
+OptionsGeneral.lua
+BrowserColumns.lua
+Browser.lua
+BrowserOptions.lua
+MinimapButton.lua
