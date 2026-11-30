@@ -6,6 +6,8 @@ local addonName, ns = ...
 --   profileKeys  "Name - Realm" -> the profile that character uses (none: DEFAULT_PROFILE)
 --   global       module name -> its account-wide data, which no profile holds (map pins)
 --   defaultsVersion  the shipped defaults' version the Default profile was last reset to
+--   debugLog     { lines = { ... }, next } the debug log, kept only while debug messages are on
+--                (DebugLog.lua); not a setting
 -- A module's settings table (module.db) stays the same table for the whole session: switching,
 -- copying or resetting a profile rewrites it in place, nested tables included, so whatever
 -- holds on to part of it (a window's layout, a button's angle) sees the new values.
@@ -205,7 +207,7 @@ function Database:Initialize()
   if type(JukahamaDB) ~= "table" then
     JukahamaDB = {}
   end
-  for _, key in ipairs({ "core", "profiles", "profileKeys", "global" }) do
+  for _, key in ipairs({ "core", "profiles", "profileKeys", "global", "debugLog" }) do
     if type(JukahamaDB[key]) ~= "table" then
       JukahamaDB[key] = {}
     end
@@ -229,6 +231,10 @@ function Database:Initialize()
   characterKey = UnitName("player") .. " - " .. GetRealmName()
   ApplyDefaults(JukahamaDB.core, BuildCoreDefaults())
   self.core = JukahamaDB.core
+  if type(JukahamaDB.debugLog.lines) ~= "table" then
+    JukahamaDB.debugLog.lines = {}
+  end
+  self.debugLog = JukahamaDB.debugLog
 end
 
 -- Returns this character's key ("Name - Realm"), which is also its own profile's name.

@@ -80,7 +80,7 @@ end
 -- Resets the settings a browser window must not carry over from the last session; call from
 -- the module's OnInitialize (and Browser:OnProfileChanged does after a profile change). A drag
 -- lasts only until the window closes, so a session that ended mid-drag starts docked. Browser
--- modules are always on (CLAUDE.md section 7 exception): there is no switch, so this undoes one
+-- modules are always on (CLAUDE.md section 7): there is no switch, so this undoes one
 -- set before.
 function Browser:PrepareSettings(db)
   db.layout.isPlaced = false

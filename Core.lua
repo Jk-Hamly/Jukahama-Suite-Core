@@ -27,12 +27,18 @@ function Jukahama:Print(...)
   print("|c" .. ns.Style.Colors.CHAT_PREFIX .. ns.L["Jukahama"] .. "|r:", ...)
 end
 
--- Writes a diagnostic to chat while debug mode is on (/juka debug); silent otherwise, so code
--- can say why something quietly did not happen without bothering players.
+-- Writes a diagnostic to chat while debug mode is on (/juka debug), and to the debug log
+-- (DebugLog.lua); silent otherwise, so code can say why something quietly did not happen without
+-- bothering players.
 function Jukahama:Debug(...)
   local core = ns.Database.core
   if core and core.debug then
     self:Print(ns.L["Debug:"], ...)
+    local text = ""
+    for i = 1, select("#", ...) do
+      text = (i > 1 and text .. " " or text) .. tostring((select(i, ...)))
+    end
+    ns.DebugLog:AddDebug(text)
   end
 end
 
@@ -151,6 +157,8 @@ local function OnEvent(frame, event, ...)
     InitializePendingModules()
   elseif event == "PLAYER_LOGIN" then
     frame:UnregisterEvent(event)
+    -- Recording starts before the modules enable, so their messages are in the log.
+    ns.DebugLog:Apply()
     EnablePendingModules()
   end
 end

@@ -373,8 +373,9 @@ local function BuildPage(panel)
     return Database.core.debug
   end, function(checkbox)
     Database.core.debug = checkbox:GetChecked()
-  end, L["Writes to chat why the suite quietly did not do something (also /juka debug). For "
-    .. "the whole account."])
+    ns.DebugLog:Apply()
+  end, L["Writes to chat why the suite quietly did not do something (also /juka debug), and "
+    .. "keeps a debug log in the saved settings while on. For the whole account."])
 
   -- The debug block: its own layout in a frame at the end of the page, so hiding it only
   -- shortens the page.

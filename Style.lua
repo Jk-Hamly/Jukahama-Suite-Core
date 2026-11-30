@@ -33,6 +33,8 @@ Style.Templates = {
   -- A nine-slice border, and the inset look Blizzard's panels give their lists.
   NINE_SLICE = "NineSlicePanelTemplate",
   INSET_LAYOUT = "InsetFrameTemplate",
+  -- Blizzard's red X that hides its parent when clicked.
+  CLOSE_BUTTON = "UIPanelCloseButton",
   -- Blizzard's square refresh button, and the spinner its lists show while they load.
   REFRESH_BUTTON = "RefreshButtonTemplate",
   SPINNER = "SpinnerTemplate",
@@ -73,6 +75,8 @@ Style.Atlases = {
   CENTER_ICON = "groupfinder-icon-friend",
   -- Blizzard's communities search glass, on the map's "Legend" button.
   LEGEND_ICON = "communities-icon-searchmagnifyingglass",
+  -- The map's button that opens the quest log beside it: Blizzard's quest giver mark.
+  QUEST_LOG_ICON = "questnormal",
   -- The Auction House's row art: a soft hover highlight and a distinct selected highlight, for
   -- every clickable list row and grid tile (Style:SetUpRowHighlight).
   ROW_HIGHLIGHT = "auctionhouse-ui-row-highlight",
@@ -124,6 +128,9 @@ Style.Textures = {
 Style.ClickSounds = {
   ON = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON,
   OFF = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF,
+  -- A book's page turning (the spellbook's), as a page of the suite's book-style panels changes
+  -- for another (the quest log beside the map: its list and a quest's details).
+  PAGE_TURN = SOUNDKIT.IG_ABILITY_PAGE_TURN,
 }
 -- Open and close sounds for windows, matching the Blizzard window each kind stands in for.
 Style.Sounds = {
@@ -379,6 +386,9 @@ Style.Toolbar = {
   SEARCH_HEIGHT = 20,
   -- The search box art sits a few pixels outside its frame on the left.
   SEARCH_INSET = 6,
+  -- The search box's hint ("Search quests") until something is typed: lighter than Blizzard's
+  -- dim grey, so it reads on the box's dark field.
+  PLACEHOLDER_COLOR = { 0.78, 0.78, 0.78 },
 }
 
 -- Column headers above a list, as in the Auction House.
@@ -396,7 +406,7 @@ Style.Auction = {
   PANES_BOTTOM = 30,
   EDGE = 4,
   -- The category list, as Blizzard's on the Buy tab: its width, where its background and list
-  -- sit inside its inset, and its scroll bar's gap and foot.
+  -- sit inside its inset, and its rows' height (Blizzard's category button's).
   CATEGORY_WIDTH = 168,
   -- Blizzard's lists draw their background art this far inside their inset border.
   BACKGROUND_INSET = 3,
@@ -405,8 +415,7 @@ Style.Auction = {
   CATEGORY_LIST_RIGHT = 25,
   CATEGORY_LIST_BOTTOM = 2,
   CATEGORY_LIST_PADDING = 3,
-  CATEGORY_BAR_GAP = 6,
-  CATEGORY_BAR_BOTTOM = 4,
+  CATEGORY_ROW_HEIGHT = 21,
   -- The results list, as Blizzard's on the Buy tab: its headers' inset from the top and sides
   -- (the right leaving room for the scroll bar), the gap under them, and the list's foot.
   RESULTS_HEADER_LEFT = 4,
@@ -523,6 +532,9 @@ Style.Map = {
   -- The map's opacity while the player moves, in percent: the range of its setting.
   FADE_OPACITY_MIN = 10,
   FADE_OPACITY_MAX = 100,
+  -- The map art's brightness setting's range, in percent (Map module's brightness).
+  BRIGHTNESS_MIN = 30,
+  BRIGHTNESS_MAX = 100,
   -- The water behind the map's tiles, #3C607E as r, g, b (0-1).
   SEA_COLOR = { 0x3C / 255, 0x60 / 255, 0x7E / 255 },
   -- What draws over what, as frame levels above the map's own (its tiles sit at 1-2). Other
@@ -550,6 +562,14 @@ Style.Map = {
   -- The instance view's markers: Blizzard's minimap icons for a door and a boss.
   INSTANCE_ENTRANCE_ATLAS = "poi-door",
   INSTANCE_BOSS_ATLAS = "dungeonskull",
+  -- A boss with a known model shows it as Blizzard's map pins do (EncounterJournalPinTemplate):
+  -- a round portrait of its creature inside the Adventure Guide's ring (a 50 x 49 ring round a
+  -- 36 portrait), this many times the place icon size, glowing with the ring's own highlight.
+  INSTANCE_BOSS_RING_FILE = 522972, -- interface/encounterjournal/ui-encounterjournaltextures
+  INSTANCE_BOSS_RING_TEXCOORD = { 0.84960938, 0.97070313, 0.42871094, 0.48828125 },
+  INSTANCE_BOSS_GLOW_TEXCOORD = { 0.68945313, 0.81054688, 0.33300781, 0.39257813 },
+  INSTANCE_BOSS_PORTRAIT_SHARE = 36 / 50,
+  INSTANCE_BOSS_SCALE = 2,
   -- The instance view's floor buttons, stacked top floor highest: each rectangle's size, how
   -- much it grows under the pointer, the gap between rows, the room for its name (1F, 2F...),
   -- its colour (r, g, b, a), the floor on show's, and its glow under the pointer (added).
@@ -562,6 +582,14 @@ Style.Map = {
     COLOR = { 0.45, 0.38, 0.26, 1 },
     SELECTED_COLOR = { 1, 0.82, 0, 1 },
     HOVER_COLOR = { 1, 1, 1, 0.25 },
+  },
+  -- The wing picker in an instance made of wings (Scarlet Monastery), above the floor buttons: a
+  -- row per wing (and the whole instance), its size and gap, and its glow under the pointer.
+  INSTANCE_WING_BUTTON = {
+    WIDTH = 110,
+    HEIGHT = 18,
+    GAP = 2,
+    HOVER_COLOR = { 1, 1, 1, 0.15 },
   },
   -- Going out of a dungeon's map to the world map shows a square this many yards wide round its
   -- entrance.
@@ -750,6 +778,18 @@ Style.QuestLog = {
   CARD_HOVER_ALPHA = 0.12,
   -- Blizzard's quest text colours for its parchment (dark ink), which the details sit on.
   TEXT_MATERIAL = "Parchment",
+  -- The quest log docked beside the map, on a spellbook page as the Warband Journal's boss loot
+  -- beside it: its width (one of the journal's pages), its close button in the page's top-right
+  -- margin, and its top bar (the back button to the list) with the back button's width.
+  MAP_PANEL_WIDTH = 490,
+  MAP_PANEL_CLOSE_OFFSET = { -12, -4 },
+  MAP_PANEL_BAR_HEIGHT = 26,
+  BACK_BUTTON_WIDTH = 80,
+  -- On that page the list is written in a near-black ink (darker than the spellbook's, so it reads
+  -- clearly over the parchment), a quest's level tag alone in its difficulty colour (made for dark
+  -- panels) darkened to this share of itself; and text has no shadow.
+  INK_COLOR = { 0.1, 0.06, 0.02 },
+  INK_DIFFICULTY_SHADE = 0.2,
 }
 -- The Misc module's rim buttons (bag, addon drawer): the minimap buttons' gold ring, cropped to
 -- a square round its measured middle (Map.PLAYER_RING_TEXCOORD; its clear inside is
@@ -821,9 +861,26 @@ local function PlayOpenSound(window)
   C_Sound.PlaySound(window.sounds.open)
 end
 
--- Plays a window's close sound.
+-- Plays a window's close sound; not for a panel hidden only because the window holding it closed
+-- (still shown itself), which that window's own sound covers.
 local function PlayCloseSound(window)
-  C_Sound.PlaySound(window.sounds.close)
+  if not window:IsShown() then
+    C_Sound.PlaySound(window.sounds.close)
+  end
+end
+
+-- Gives a frame a window's open and close sounds (soundKind: a key of Style.Sounds), as
+-- Style:CreateWindow does: for a panel that is not a window of its own but opens and closes like
+-- one (a page docked beside the map). Call it while the frame is hidden, so it makes no sound.
+function Style:AddWindowSounds(frame, soundKind)
+  local sounds = self.Sounds[soundKind]
+  if not sounds then
+    error(("Jukahama: Style:AddWindowSounds got unknown sound kind %q"):format(
+      tostring(soundKind)), 2)
+  end
+  frame.sounds = sounds
+  frame:HookScript("OnShow", PlayOpenSound)
+  frame:HookScript("OnHide", PlayCloseSound)
 end
 
 -- The panels that open over a window (a module's legend, a drawer), registered with
@@ -1173,10 +1230,11 @@ function Style:SetColumnSortArrow(header, isSorted, isDescending)
   end
 end
 
--- Creates Blizzard's search box with the magnifier and clear button.
+-- Creates Blizzard's search box with the magnifier and clear button, its hint lightened.
 function Style:CreateSearchBox(parent)
   local box = CreateFrame("EditBox", nil, parent, self.Templates.SEARCH_BOX)
   box:SetHeight(self.Toolbar.SEARCH_HEIGHT)
+  box.Instructions:SetTextColor(unpack(self.Toolbar.PLACEHOLDER_COLOR))
   return box
 end
 
@@ -1553,6 +1611,20 @@ function Style:CreateSpellbookPages(parent)
   rightArea:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -book.PAGE_INSET_LEFT,
     book.PAGE_INSET_BOTTOM)
   return leftArea, rightArea
+end
+
+-- Lays one spellbook page (the book's right-hand page) over the whole of parent, behind its
+-- content, and returns the area inside its edges where a page's content goes.
+function Style:CreateSpellbookPage(parent)
+  local book = self.Spellbook
+  local art = parent:CreateTexture(nil, "BACKGROUND")
+  art:SetTexture(book.PAGE_RIGHT_FILE)
+  art:SetTexCoord(unpack(book.PAGE_TEXCOORD))
+  art:SetAllPoints()
+  local area = CreateFrame("Frame", nil, parent)
+  area:SetPoint("TOPLEFT", book.PAGE_INSET_RIGHT, -book.PAGE_INSET_TOP)
+  area:SetPoint("BOTTOMRIGHT", -book.PAGE_INSET_LEFT, book.PAGE_INSET_BOTTOM)
+  return area
 end
 
 -- Writes a spellbook heading at the top of area (or under below, another of its regions): the
