@@ -21,3 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Source: https://github.com/Jk-Hamly/Jukahama-Suite
+
+The MIT License above covers the code only.
+
+- Media/Alliance_Wax_Stamp.tga and Media/Horde_Wax_Stamp.tga: AI-generated art
+  made for Jukahama Suite. They are not covered by the MIT License.

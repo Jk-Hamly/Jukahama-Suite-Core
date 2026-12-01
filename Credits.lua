@@ -20,6 +20,13 @@ ns.CREDITS = {
     url = "Jukahama_Suite_Map_Data/assets",
   },
   {
+    name = "Jukahama Suite",
+    use = "AI-generated art made for the suite: the Alliance and Horde wax seals on the work "
+      .. "order page.",
+    licence = "AI-generated; not covered by the code's MIT License",
+    url = "Jukahama_Suite_Core/Media",
+  },
+  {
     name = "forever-db",
     use = "WoW Forever's townsfolk, vendors and their stock, mailboxes, dungeon entrances, and "
       .. "the boats and zeppelins with their routes.",
@@ -45,7 +52,7 @@ ns.CREDITS = {
     name = "WoW Forever and WoW Classic client tables (from wago.tools)",
     use = "Where each instance portal stands, so every door of an instance has its own entrance "
       .. "(AreaTrigger), and every recipe a work order can ask for, with its materials "
-      .. "(SkillLineAbility, SpellReagents, SpellEffect, SpellName).",
+      .. "(SkillLineAbility, SpellReagents, SpellEffect, SpellName, ItemSparse).",
     licence = "Blizzard Entertainment's game data",
     url = "wago.tools",
   },

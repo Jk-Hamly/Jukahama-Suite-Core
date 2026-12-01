@@ -2,7 +2,7 @@
 ## Title: Jukahama Suite - Core
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 ## Notes: Core for the Jukahama interface suite: settings window, shared style and movers for its modules.
-## Version: 0.1.11
+## Version: 0.1.12
 ## SavedVariables: JukahamaDB
 ## Group: Jukahama_Suite_Core
 

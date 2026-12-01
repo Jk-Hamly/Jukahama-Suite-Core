@@ -805,22 +805,85 @@ Style.Book = {
   TAB_OFFSET_Y = -60,
   TAB_GAP = 2,
 }
--- The Work Orders module's book (Style.Book): its posting form's labels and controls, the recipe
--- list and its rows, the fee's boxes (gold, silver), the fulfilling page's filter menu, and the
--- side tabs' icons.
+-- The Work Orders module's book (Style.Book): its work order form's labels and controls (the
+-- search's results, the chosen item's row, how tall the item dropdown's menu grows before it
+-- scrolls), a list row of recipes or items and its icon, the gap between the form's rows, the
+-- fulfilling page's filter menu, and the side tabs' icons.
 Style.WorkOrders = {
-  LABEL_WIDTH = 110,
+  LABEL_WIDTH = 100,
   CONTROL_WIDTH = 280,
-  RECIPE_LIST_HEIGHT = 200,
+  RESULTS_HEIGHT = 88,
+  ITEM_MENU_HEIGHT = 400,
+  -- The work order form's cards (search, browse, details): the room inside a card's edge, its
+  -- title's height, the gap between cards, the width its controls span, its faint tint on the
+  -- parchment, and where the second materials tick starts.
+  FORM_CARD_PADDING = 8,
+  FORM_CARD_TITLE_HEIGHT = 24,
+  FORM_CARD_GAP = 8,
+  FORM_CARD_INNER_WIDTH = 372,
+  FORM_CARD_TINT = { 0.36, 0.22, 0.08, 0.1 },
+  FORM_CARD_BORDER_SIZE = 1,
+  FORM_CARD_BORDER_COLOR = { 0.24, 0.14, 0.05, 0.45 },
+  FORM_CHECK_COLUMN = 120,
+  -- At the page's foot: the large Post button in the middle (its distance up from the page's
+  -- bottom), the item chosen midway between it and the cards (its icon's size beside the
+  -- title-sized name), and the faction's wax seal in the page's bottom-left corner (the suite's
+  -- own art, in the core's Media).
+  SEAL_SIZE = 72,
+  POST_BUTTON_BOTTOM = 6,
+  CHOSEN_ICON_SIZE = 30,
+  FACTION_SEALS = {
+    Alliance = "Interface/AddOns/Jukahama_Suite_Core/Media/Alliance_Wax_Stamp",
+    Horde = "Interface/AddOns/Jukahama_Suite_Core/Media/Horde_Wax_Stamp",
+  },
+  POST_BUTTON_WIDTH = 200,
+  POST_BUTTON_HEIGHT = 32,
+  POST_BUTTON_FONT = "GameFontNormalLarge",
+  POST_BUTTON_DISABLED_FONT = "GameFontDisableLarge",
   RECIPE_ROW_HEIGHT = 22,
   RECIPE_ICON_SIZE = 18,
-  GOLD_BOX_WIDTH = 70,
-  SILVER_BOX_WIDTH = 34,
   ROW_GAP = 10,
-  FILTER_WIDTH = 130,
+  FILTER_WIDTH = 160,
+  -- The smaller, lighter word after a post's title (a service's recipe count, an order's
+  -- profession): in the lists a step under the entry's detail font, beside the detail page's big
+  -- title the entry's detail font; in a mid brown, lighter than the book's ink but clear on the
+  -- parchment.
+  ROW_ASIDE_FONT = "SystemFont_Small2",
+  DETAIL_ASIDE_FONT = "SystemFont_Med1",
+  ROW_ASIDE_COLOR = { 0.33, 0.22, 0.11 },
+  -- The detail page's spacing: below the title (icon and name), between its lines (the note under
+  -- the info line), above the list's heading (a new section), and between the heading and list.
+  DETAIL_TITLE_GAP = 10,
+  DETAIL_LINE_GAP = 6,
+  DETAIL_SECTION_GAP = 16,
+  DETAIL_LIST_GAP = 8,
+  -- Each of the three filter dropdowns in a row above the services' search (professions, fee,
+  -- materials), so the three fit the page's width.
+  SERVICE_FILTER_WIDTH = 132,
+  -- A profession's card on the services page (four fit the page): its height and the gap under it;
+  -- its one-line title (icon, name, known recipes, Post switch: the title's height, which the icon
+  -- is centred in, and the icon's size); where the first row starts and how far apart the rows
+  -- are (Materials, Fee, Note: rows a tick box apart and a little more, so none touch); the
+  -- labels' width, where the second materials tick starts, and the note's width; and how far
+  -- right of the fee's box the materials' cost note starts (Blizzard's money input frame is
+  -- 176 wide, its copper box reaching 10 past it).
+  CARD_HEIGHT = 124,
+  CARD_GAP = 8,
+  CARD_TITLE_HEIGHT = 26,
+  CARD_ICON_SIZE = 22,
+  CARD_HEADER_HEIGHT = 36,
+  CARD_ROW_HEIGHT = 28,
+  CARD_COST_OFFSET = 18,
+  CARD_LABEL_WIDTH = 80,
+  CARD_CHECK_COLUMN = 150,
+  CARD_NOTE_WIDTH = 300,
+  -- The browsing pages' Whisper button, wide enough for "Whisper" and a name with its realm.
+  WHISPER_BUTTON_WIDTH = 220,
   TAB_ICONS = {
     post = 134332, -- interface/icons/inv_misc_note_06
-    fulfil = 136241, -- interface/icons/trade_blacksmithing
+    find = 134442, -- interface/icons/inv_misc_spyglass_03
+    services = 136241, -- interface/icons/trade_blacksmithing
+    fulfil = 133784, -- interface/icons/inv_misc_coin_01
   },
   -- Each profession's icon (by skill line), for a service of the whole profession.
   PROFESSION_ICONS = {
@@ -1207,6 +1270,27 @@ function Style:FormatMoney(copper, canAfford)
     return self:Colorize(text, self.Colors.FAILURE_HEX)
   end
   return text
+end
+
+-- Formats copper as gold, silver and copper, every coin shown even at 0 ("5g 0s 0c"), with the
+-- coins Blizzard's own money text uses (GOLD_AMOUNT_TEXTURE and the others, the text's height),
+-- for a fee that reads the same whatever its size.
+function Style:FormatMoneyFull(copper)
+  local gold = math.floor(copper / COPPER_PER_GOLD)
+  local silver = math.floor((copper % COPPER_PER_GOLD) / COPPER_PER_SILVER)
+  return ("%s %s %s"):format(GOLD_AMOUNT_TEXTURE:format(gold, 0, 0),
+    SILVER_AMOUNT_TEXTURE:format(silver, 0, 0),
+    COPPER_AMOUNT_TEXTURE:format(copper % COPPER_PER_SILVER, 0, 0))
+end
+
+-- Creates Blizzard's money input (gold, silver and copper boxes with their coins). Its boxes are
+-- named after it, so it needs a name of its own (Jukahama_...). Read it with
+-- MoneyInputFrame_GetCopper, empty it with MoneyInputFrame_ResetMoney.
+function Style:CreateMoneyInput(parent, name)
+  if type(name) ~= "string" or not name:match("^Jukahama_") then
+    error("Jukahama: Style:CreateMoneyInput(parent, name) needs a name starting Jukahama_", 2)
+  end
+  return CreateFrame("Frame", name, parent, "MoneyInputFrameTemplate")
 end
 
 -- Creates a font string in one of the Style fonts.
