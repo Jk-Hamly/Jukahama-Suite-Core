@@ -118,6 +118,7 @@ Style.Textures = {
   MERCHANT_ICON = 133784, -- interface/icons/inv_misc_coin_01
   BUYBACK_ICON = 136417, -- interface/merchantframe/ui-buyback-icon
   TRAINER_ICON = 133743, -- interface/icons/inv_misc_book_11
+  WORK_ORDERS_ICON = 134332, -- interface/icons/inv_misc_note_06
   PLAYER_ARROW = 136431, -- interface/minimap/minimaparrow
   -- The map's round buttons.
   -- The corpse marker: Blizzard's map draws it from this sheet, cut by Map.CORPSE_TEXCOORD.
@@ -292,6 +293,7 @@ Style.Options = {
     questLog = "questnormal",
     trainer = "profession",
     vendor = "banker",
+    workOrders = "poi-workorders",
   },
   PAGE_INSET = 12,
   LABEL_WIDTH = 230,
@@ -794,6 +796,39 @@ Style.QuestLog = {
   INK_COLOR = { 0.1, 0.06, 0.02 },
   INK_DIFFICULTY_SHADE = 0.2,
 }
+-- The book window modules share (Book.lua: the Warband Journal, Work Orders): fixed in size,
+-- like the spellbook, and its side tabs down its right edge (Blizzard's
+-- LargeSideTabButtonTemplate): the first one's distance from the top, and the gap between them.
+Style.Book = {
+  WINDOW_WIDTH = 980,
+  WINDOW_HEIGHT = 680,
+  TAB_OFFSET_Y = -60,
+  TAB_GAP = 2,
+}
+-- The Work Orders module's book (Style.Book): its posting form's labels and controls, the recipe
+-- list and its rows, the fee's boxes (gold, silver), the fulfilling page's filter menu, and the
+-- side tabs' icons.
+Style.WorkOrders = {
+  LABEL_WIDTH = 110,
+  CONTROL_WIDTH = 280,
+  RECIPE_LIST_HEIGHT = 200,
+  RECIPE_ROW_HEIGHT = 22,
+  RECIPE_ICON_SIZE = 18,
+  GOLD_BOX_WIDTH = 70,
+  SILVER_BOX_WIDTH = 34,
+  ROW_GAP = 10,
+  FILTER_WIDTH = 130,
+  TAB_ICONS = {
+    post = 134332, -- interface/icons/inv_misc_note_06
+    fulfil = 136241, -- interface/icons/trade_blacksmithing
+  },
+  -- Each profession's icon (by skill line), for a service of the whole profession.
+  PROFESSION_ICONS = {
+    [129] = 135966, [164] = 136241, [165] = 136247, [171] = 136240, [182] = 136246,
+    [185] = 133971, [186] = 136248, [197] = 136249, [202] = 136243, [333] = 136244,
+    [356] = 136245, [393] = 134366,
+  },
+}
 -- The Misc module's rim buttons (bag, addon drawer): the minimap buttons' gold ring, cropped to
 -- a square round its measured middle (Map.PLAYER_RING_TEXCOORD; its clear inside is
 -- Map.PLAYER_RING_INSIDE of its width), with every layer centred on the button.
@@ -844,6 +879,11 @@ Style.Minimap = {
   -- below the minimap buttons' (FRAME_LEVEL), so the buttons draw over it.
   DRAWER_DEFAULT_ANGLE = 180,
   DRAWER_CELL_SIZE = 44,
+  -- The line showing where a dragged button will land, between two buttons: its width, colour
+  -- (Blizzard's gold, r, g, b, a) and how many frame levels above the buttons it is drawn.
+  DRAWER_DROP_LINE_WIDTH = 2,
+  DRAWER_DROP_LINE_COLOR = { 1, 0.82, 0, 1 },
+  DRAWER_DROP_LINE_LEVEL = 5,
   DRAWER_PADDING = 8,
   DRAWER_COLUMNS = 6,
   DRAWER_FRAME_LEVEL = 5,

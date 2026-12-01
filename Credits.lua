@@ -41,6 +41,14 @@ ns.CREDITS = {
     licence = "GPL-3.0",
     url = "github.com/cmangos/classic-db",
   },
+  {
+    name = "WoW Forever and WoW Classic client tables (from wago.tools)",
+    use = "Where each instance portal stands, so every door of an instance has its own entrance "
+      .. "(AreaTrigger), and every recipe a work order can ask for, with its materials "
+      .. "(SkillLineAbility, SpellReagents, SpellEffect, SpellName).",
+    licence = "Blizzard Entertainment's game data",
+    url = "wago.tools",
+  },
   { name = "QuestieDB (WoW Forever)", through = "forever-db", licence = "GPL-3.0",
     url = "github.com/Questie/QuestieDB" },
   { name = "VMaNGOS world database", through = "forever-db", licence = "GPL-2.0-or-later",
