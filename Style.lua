@@ -109,7 +109,10 @@ Style.Textures = {
   MINIMAP_HIGHLIGHT = 136477, -- interface/minimap/ui-minimap-zoombutton-highlight
   SUITE_ICON = 134063, -- interface/icons/inv_misc_gear_01
   BAG_ICON = 7349174, -- interface/icons/ui-hud-actionbar-bag, Blizzard's backpack button
-  DRAWER_ICON = 134344, -- interface/icons/inv_misc_ornatebox
+  DRAWER_ICON = 644388, -- interface/icons/inv_misc_lockboxghostiron
+  MENU_ICON = 939375, -- interface/icons/wow_store
+  CALENDAR_ICON = 1500878, -- interface/icons/inv_misc_scrollunrolled01b
+  TRACKING_ICON = 132327, -- interface/icons/ability_townwatch
   -- A white disc on clear; the bag button's fill ring sweeps it.
   ROUND_MASK = 130924, -- interface/characterframe/tempportraitalphamask
   MERCHANT_ICON = 133784, -- interface/icons/inv_misc_coin_01
@@ -739,9 +742,9 @@ Style.Map = {
   LEGEND_COLUMN_GAP = 40,
   LEGEND_ROW_SPACING = 4,
   PANEL_LEVEL_OFFSET = 5,
-  -- The drawer of other addons' map buttons: its icon (interface/icons/inv_misc_ornatebox, as the
-  -- Misc module's minimap drawer), its columns and the size of a cell.
-  ADDON_DRAWER_ICON = 134344,
+  -- The drawer of other addons' map buttons: its icon (the Misc module's minimap drawer's), its
+  -- columns and the size of a cell.
+  ADDON_DRAWER_ICON = 644388, -- interface/icons/inv_misc_lockboxghostiron
   ADDON_DRAWER_COLUMNS = 4,
   ADDON_DRAWER_CELL_SIZE = 36,
 }
@@ -840,10 +843,58 @@ Style.Minimap = {
   -- grid of DRAWER_COLUMNS cells holding other addons' minimap buttons. Its frame level sits
   -- below the minimap buttons' (FRAME_LEVEL), so the buttons draw over it.
   DRAWER_DEFAULT_ANGLE = 180,
-  DRAWER_CELL_SIZE = 36,
+  DRAWER_CELL_SIZE = 44,
   DRAWER_PADDING = 8,
   DRAWER_COLUMNS = 6,
   DRAWER_FRAME_LEVEL = 5,
+  -- The Misc module's menu button: its default spot (the bottom), and its menu, a row per
+  -- Blizzard micro button: the menu's width, the room inside its edge, a row's height, the micro
+  -- button's art in it (their art is 64 x 82), and how faded a row is while its button is off.
+  MENU_DEFAULT_ANGLE = 270,
+  -- With Blizzard's zone name hidden, the minimap's box in HUD Edit Mode fits the minimap, this
+  -- far outside its edge (its gold border).
+  EDIT_MODE_BOX_PAD = 6,
+  -- The Misc module's calendar button: its default spot (the upper left).
+  CALENDAR_DEFAULT_ANGLE = 135,
+  -- The Misc module's minimap markers filter button: its default spot (the right).
+  TRACKING_DEFAULT_ANGLE = 0,
+  -- The Misc options page's minimap icons table: where its columns start (size, lock, hide
+  -- Blizzard's), its icons' size and its size sliders' width; and the day/night indicator's art
+  -- for its row (Blizzard's day sun, Blizzard_Minimap's Diel.lua).
+  -- The size column leaves room for the longest name; the lock column starts past the slider's
+  -- value, shown at its right.
+  OPTIONS_COLUMNS = { SIZE = 160, LOCK = 400, HIDE = 470 },
+  OPTIONS_ICON_SIZE = 20,
+  OPTIONS_SLIDER_WIDTH = 180,
+  DAY_NIGHT_ATLAS = "UI-HUD-Minimap-DayCycle",
+  -- Blizzard's day/night indicator (its sun or moon), which the Misc module lets the player drag
+  -- round the rim: the angle it falls back to when its own spot cannot be measured (the top
+  -- right, where it sits).
+  DAY_NIGHT_DEFAULT_ANGLE = 45,
+  MENU_WIDTH = 230,
+  MENU_PADDING = 8,
+  MENU_ROW_HEIGHT = 24,
+  MENU_ICON_SIZE = { 16, 20 },
+  MENU_DISABLED_ALPHA = 0.5,
+  -- The menu button's ring, always whole, coloured by the player's latency (the higher of home
+  -- and world, as Blizzard's menu does): checked this often (seconds), each colour up to its
+  -- latency in ms (r, g, b), red above the last, at the bag ring's opacity.
+  MENU_PING_INTERVAL = 5,
+  MENU_PING_COLORS = {
+    { 130, { 0, 1, 0 } },
+    { 150, { 0.6, 1, 0.4 } },
+    { 180, { 1, 0.55, 0 } },
+  },
+  MENU_PING_HIGH_COLOR = { 1, 0, 0 },
+  -- As the latency turns red, the button pulses red this many seconds, a pulse starting every
+  -- MENU_PING_PULSE_EVERY seconds: the map's search pulse (Map.PLAYER_PULSE_*, PLACE_PULSE_*),
+  -- tinted red, landing on the button's ring.
+  MENU_PING_ALERT_SECONDS = 15,
+  MENU_PING_PULSE_EVERY = 1,
+  -- The pulse's strata and level in it: over the minimap and everything on it, however high
+  -- other addons raise the minimap (in game, HIGH still drew under its day/night indicator).
+  MENU_PING_PULSE_STRATA = "FULLSCREEN_DIALOG",
+  MENU_PING_PULSE_LEVEL = 100,
   -- The Misc module's rim buttons' size in percent of the other minimap buttons: the default
   -- and the setting's range.
   MISC_BUTTON_SCALE = 125,
@@ -852,6 +903,8 @@ Style.Minimap = {
   FREE_SLOTS_OFFSET_Y = -8,
   -- The opacity of the band inside the bag button's ring that fills as the bags fill.
   BAG_FILL_ALPHA = 0.9,
+  -- Dragged with Ctrl held, a rim button snaps to this many degrees (24 spots round the rim).
+  SNAP_DEGREES = 15,
   -- Caps drag repositioning at 60 updates per second.
   DRAG_INTERVAL = 1 / 60,
 }

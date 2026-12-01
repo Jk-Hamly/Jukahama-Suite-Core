@@ -5,7 +5,8 @@ local L = ns.L
 -- Used every frame while dragging.
 local math_atan2, math_cos, math_sin = math.atan2, math.cos, math.sin
 local math_rad, math_deg = math.rad, math.deg
-local GetCursorPosition = GetCursorPosition
+local GetCursorPosition, IsControlKeyDown = GetCursorPosition, IsControlKeyDown
+local math_floor = math.floor
 local Minimap = Minimap
 
 local MinimapButton = {}
@@ -34,10 +35,16 @@ end
 -- whether it is locked in place (nil: never).
 local rimSettings, lockChecks = {}, {}
 
--- Moves the button to follow the cursor and stores the new angle.
+-- Moves the button to follow the cursor and stores the new angle; with Ctrl held, the angle
+-- snaps to the nearest step of Style.Minimap.SNAP_DEGREES.
 local function FollowCursor(button)
   local settings = rimSettings[button]
-  settings.angle = GetCursorAngle()
+  local angle = GetCursorAngle()
+  if IsControlKeyDown() then
+    local step = ns.Style.Minimap.SNAP_DEGREES
+    angle = math_floor(angle / step + 0.5) * step
+  end
+  settings.angle = angle
   PlaceAtAngle(button, settings.angle)
 end
 
@@ -95,7 +102,7 @@ local function OnEnter(button)
   GameTooltip:SetOwner(button, "ANCHOR_LEFT")
   GameTooltip_SetTitle(GameTooltip, L["Jukahama Suite"])
   GameTooltip_AddInstructionLine(GameTooltip, L["Click to open or close the control panel."])
-  GameTooltip_AddInstructionLine(GameTooltip, L["Drag to move this button."])
+  GameTooltip_AddInstructionLine(GameTooltip, L["Drag to move this button (Ctrl snaps it)."])
   GameTooltip:Show()
 end
 

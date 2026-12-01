@@ -369,13 +369,20 @@ local function BuildPage(panel)
     ApplyDebugMode(true)
   end, L["Shows the tools below for finding problems: the installed modules with their "
     .. "versions and debug views, and the shipped defaults export."])
-  Options:AddCheckbox(layout, L["Show debug messages"], function()
+  Options:AddCheckbox(layout, L["Enable debug messages in chatlog"], function()
     return Database.core.debug
   end, function(checkbox)
     Database.core.debug = checkbox:GetChecked()
+  end, L["Writes to chat why the suite quietly did not do something (also /juka debug). For "
+    .. "the whole account."])
+  Options:AddCheckbox(layout, L["Enable logs recording"], function()
+    return Database.core.logRecording
+  end, function(checkbox)
+    Database.core.logRecording = checkbox:GetChecked()
     ns.DebugLog:Apply()
-  end, L["Writes to chat why the suite quietly did not do something (also /juka debug), and "
-    .. "keeps a debug log in the saved settings while on. For the whole account."])
+  end, L["Keeps a log of the suite's debug messages, windows' opening times, stutters, frame "
+    .. "rate and memory in the saved settings, written on /reload or logout, to help track "
+    .. "down a problem (also /juka log on and off). For the whole account."])
 
   -- The debug block: its own layout in a frame at the end of the page, so hiding it only
   -- shortens the page.

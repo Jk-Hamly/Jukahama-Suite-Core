@@ -27,13 +27,18 @@ function Jukahama:Print(...)
   print("|c" .. ns.Style.Colors.CHAT_PREFIX .. ns.L["Jukahama"] .. "|r:", ...)
 end
 
--- Writes a diagnostic to chat while debug mode is on (/juka debug), and to the debug log
--- (DebugLog.lua); silent otherwise, so code can say why something quietly did not happen without
--- bothering players.
+-- Writes a diagnostic to chat while debug messages are on (/juka debug), and to the debug log
+-- while it records (DebugLog.lua), each switched on its own; silent otherwise, so code can say
+-- why something quietly did not happen without bothering players.
 function Jukahama:Debug(...)
   local core = ns.Database.core
-  if core and core.debug then
+  if not core then
+    return
+  end
+  if core.debug then
     self:Print(ns.L["Debug:"], ...)
+  end
+  if core.logRecording then
     local text = ""
     for i = 1, select("#", ...) do
       text = (i > 1 and text .. " " or text) .. tostring((select(i, ...)))

@@ -63,11 +63,10 @@ end
 local function ToggleDebug()
   local core = ns.Database.core
   core.debug = not core.debug
-  ns.DebugLog:Apply()
   ns:Print(core.debug and L["Debug messages on."] or L["Debug messages off."])
 end
 
--- /juka log: the debug log's state, or "clear" to empty it.
+-- /juka log: the debug log's state; "on" or "off" to switch recording, "clear" to empty it.
 local function RunLogCommand(input)
   ns.DebugLog:RunCommand(input:lower())
 end
@@ -78,6 +77,6 @@ function Commands:Initialize()
   SlashCmdList.JUKA = OnSlashCommand
   ns:RegisterCommand("version", L["Show the installed core version."], PrintVersion)
   ns:RegisterCommand("debug", L["Switch debug messages on or off."], ToggleDebug)
-  ns:RegisterCommand("log", L["Debug log: note memory use and show its size; 'clear' empties it."],
-    RunLogCommand)
+  ns:RegisterCommand("log", L["Debug log: 'on' or 'off' records it, 'clear' empties it; alone, "
+    .. "notes memory use and shows its size."], RunLogCommand)
 end

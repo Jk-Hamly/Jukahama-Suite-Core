@@ -5,7 +5,8 @@ local L = ns.L
 local GetTime, GetFramerate, InCombatLockdown = GetTime, GetFramerate, InCombatLockdown
 local date = date
 
--- The debug log: while debug messages are on (/juka debug), and only then, the core keeps a
+-- The debug log: while log recording is on (General page, or /juka log on), and only then,
+-- whatever debug messages in chat are set to, the core keeps a
 -- record of the session in its saved settings (JukahamaDB.debugLog, through Database), which the
 -- game writes to disk on /reload and logout, so the suite's behaviour can be read back outside
 -- the game. It holds every Jukahama:Debug line (the windows' opening times among them), each
@@ -170,7 +171,7 @@ end
 
 -- Stops recording and leaves the log in order.
 local function Stop()
-  AddLine("END", "debug messages switched off")
+  AddLine("END", "log recording switched off")
   isRecording = false
   for event in pairs(EVENTS) do
     ns.Events:Unregister(DebugLog, event)
@@ -181,10 +182,10 @@ local function Stop()
   Straighten()
 end
 
--- Records while debug messages are on and stops when they go off; called at login and whenever
--- they are switched.
+-- Records while log recording is on and stops when it goes off; called at login and whenever
+-- it is switched.
 function DebugLog:Apply()
-  local isOn = ns.Database.core.debug == true
+  local isOn = ns.Database.core.logRecording == true
   if isOn and not isRecording then
     Start()
   elseif not isOn and isRecording then
@@ -204,6 +205,12 @@ end
 -- lines the log holds.
 function DebugLog:RunCommand(input)
   local log = ns.Database.debugLog
+  if input == "on" or input == "off" then
+    ns.Database.core.logRecording = input == "on"
+    self:Apply()
+    ns:Print(isRecording and L["Log recording on."] or L["Log recording off."])
+    return
+  end
   if input == "clear" then
     log.lines, log.next = {}, nil
     if isRecording then
@@ -213,7 +220,7 @@ function DebugLog:RunCommand(input)
     return
   end
   if not isRecording then
-    ns:Print(L["The debug log records only while debug messages are on (/juka debug)."])
+    ns:Print(L["The debug log records only while log recording is on (/juka log on)."])
     return
   end
   AddMemoryLine("on /juka log")

@@ -6,7 +6,7 @@ local addonName, ns = ...
 --   profileKeys  "Name - Realm" -> the profile that character uses (none: DEFAULT_PROFILE)
 --   global       module name -> its account-wide data, which no profile holds (map pins)
 --   defaultsVersion  the shipped defaults' version the Default profile was last reset to
---   debugLog     { lines = { ... }, next } the debug log, kept only while debug messages are on
+--   debugLog     { lines = { ... }, next } the debug log, kept only while log recording is on
 --                (DebugLog.lua); not a setting
 -- A module's settings table (module.db) stays the same table for the whole session: switching,
 -- copying or resetting a profile rewrites it in place, nested tables included, so whatever
@@ -181,8 +181,11 @@ end
 local function BuildCoreDefaults()
   local Style = ns.Style
   return {
-    -- Shows Jukahama:Debug messages; switched with /juka debug or on the General page.
+    -- Shows Jukahama:Debug messages in chat; switched with /juka debug or on the General page.
     debug = false,
+    -- Keeps the debug log (DebugLog.lua) in the saved settings; switched with /juka log on and
+    -- off, or on the General page.
+    logRecording = false,
     -- Shows the General page's debug tools (installed modules and their debug views, the shipped
     -- defaults export).
     debugMode = false,
