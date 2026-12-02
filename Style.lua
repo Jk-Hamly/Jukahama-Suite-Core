@@ -135,6 +135,10 @@ Style.ClickSounds = {
   -- A book's page turning (the spellbook's), as a page of the suite's book-style panels changes
   -- for another (the quest log beside the map: its list and a quest's details).
   PAGE_TURN = SOUNDKIT.IG_ABILITY_PAGE_TURN,
+  -- A seal pressed onto a work order as it posts, as the seal lands: a housing charter being
+  -- signed, with a profession dialog's confirmation under it.
+  STAMP = SOUNDKIT.HOUSING_CHARTER_REQUEST_SIGN,
+  STAMP_CONFIRM = SOUNDKIT.UI_PROFESSION_QUALITY_DIALOG_CONFIRM,
 }
 -- Open and close sounds for windows, matching the Blizzard window each kind stands in for.
 Style.Sounds = {
@@ -210,6 +214,13 @@ Style.Layout.SCROLLBAR_GAP = Style.Layout.SCROLLBAR_SPACING + Style.Layout.SCROL
 Style.Popups = {
   AUTO_CLOSE_SECONDS = 8,
   CHECK_SECONDS = 0.5,
+}
+
+-- A search with suggestions (Style:CreateSuggestionSearch: the map's place search, the work order
+-- form's item search): the most suggestions shown at once, and the size of a suggestion's icon.
+Style.Suggestions = {
+  MAX_ROWS = 8,
+  ICON_SIZE = 18,
 }
 
 -- The spellbook look (Forever's spellbook: Blizzard's two-page parchment book, its ink, fonts and
@@ -340,6 +351,9 @@ Style.Button = {
 
 Style.Checkbox = {
   SIZE = 26,
+  -- How far in from its frame Blizzard's check box art starts (UICheckButtonTemplate at this size,
+  -- measured on screen), so a box below can line up with it.
+  ART_INSET = 3,
 }
 
 -- Square icon buttons on an empty bag-slot background, like the merchant's repair buttons.
@@ -812,26 +826,45 @@ Style.Book = {
 Style.WorkOrders = {
   LABEL_WIDTH = 100,
   CONTROL_WIDTH = 280,
-  RESULTS_HEIGHT = 88,
   ITEM_MENU_HEIGHT = 400,
-  -- The work order form's cards (search, browse, details): the room inside a card's edge, its
-  -- title's height, the gap between cards, the width its controls span, its faint tint on the
-  -- parchment, and where the second materials tick starts.
-  FORM_CARD_PADDING = 8,
-  FORM_CARD_TITLE_HEIGHT = 24,
-  FORM_CARD_GAP = 8,
+  -- The work order form's cards (search, browse, agreement, selected item): the agreement's
+  -- height (its three rows; search and browse fit their controls, the selected item takes the
+  -- rest), the room inside a card's edge, its title's height, the gap between cards, the width its
+  -- controls span, a row of the agreement, its faint tint on the parchment, and where the second
+  -- materials tick starts.
+  FORM_CARD_HEIGHT = 128,
+  FORM_CARD_PADDING = 6,
+  FORM_CARD_TITLE_HEIGHT = 20,
+  FORM_CARD_GAP = 6,
+  FORM_ROW_HEIGHT = 32,
   FORM_CARD_INNER_WIDTH = 372,
   FORM_CARD_TINT = { 0.36, 0.22, 0.08, 0.1 },
   FORM_CARD_BORDER_SIZE = 1,
   FORM_CARD_BORDER_COLOR = { 0.24, 0.14, 0.05, 0.45 },
   FORM_CHECK_COLUMN = 120,
-  -- At the page's foot: the large Post button in the middle (its distance up from the page's
-  -- bottom), the item chosen midway between it and the cards (its icon's size beside the
-  -- title-sized name), and the faction's wax seal in the page's bottom-left corner (the suite's
-  -- own art, in the core's Media).
-  SEAL_SIZE = 72,
-  POST_BUTTON_BOTTOM = 6,
-  CHOSEN_ICON_SIZE = 30,
+  -- At the page's foot: the large Post button in the middle (level with the seal's centre), and
+  -- the faction's wax seal in the page's bottom-left corner (the suite's own art, in
+  -- the core's Media).
+  SEAL_SIZE = 76,
+  -- How far left of the page's edge the seal sits, and its tilt (radians, anticlockwise).
+  SEAL_OFFSET_X = -12,
+  SEAL_ROTATION = 0.2,
+  -- The seal's stamp as a work order posts: how large it starts, and how long it takes to land.
+  SEAL_STAMP_SCALE = 1.8,
+  SEAL_STAMP_SECONDS = 0.3,
+  -- The item search's frame level over the page, so its suggestions drop over the cards below.
+  SEARCH_FRAME_LEVEL = 20,
+  -- The gap between a form card's title and its first row. The selected item card: the bag
+  -- slot's scale (Blizzard's slot made as tall as the item's three lines), the gaps between its
+  -- lines, above the materials' heading and under it, a material's icon, and how many materials a
+  -- grid row holds (8 at most, in 3 rows).
+  CONTENT_GAP = 6,
+  CHOSEN_SLOT_SCALE = 1.25,
+  CHOSEN_LINE_GAP = 2,
+  MATERIALS_GAP = 14,
+  MATERIALS_LIST_GAP = 6,
+  MATERIAL_ICON_SIZE = 16,
+  MATERIAL_COLUMNS = 3,
   FACTION_SEALS = {
     Alliance = "Interface/AddOns/Jukahama_Suite_Core/Media/Alliance_Wax_Stamp",
     Horde = "Interface/AddOns/Jukahama_Suite_Core/Media/Horde_Wax_Stamp",
@@ -842,7 +875,6 @@ Style.WorkOrders = {
   POST_BUTTON_DISABLED_FONT = "GameFontDisableLarge",
   RECIPE_ROW_HEIGHT = 22,
   RECIPE_ICON_SIZE = 18,
-  ROW_GAP = 10,
   FILTER_WIDTH = 160,
   -- The smaller, lighter word after a post's title (a service's recipe count, an order's
   -- profession): in the lists a step under the entry's detail font, beside the detail page's big
@@ -1260,6 +1292,11 @@ end
 -- the left, so the coins start in one place down a list or a grid (CLAUDE.md section 6).
 Style.Money = {
   COST_JUSTIFY_H = "LEFT",
+  -- Blizzard's money input (MoneyInputFrameTemplate): its gold and other boxes' own widths, kept
+  -- in proportion when it is given a width, and the gap between boxes.
+  INPUT_GOLD_WIDTH = 70,
+  INPUT_COIN_WIDTH = 48,
+  INPUT_BOX_GAP = 10,
 }
 
 -- Formats copper as gold, silver and copper with coin icons; red when canAfford is false. Text
@@ -1285,12 +1322,23 @@ end
 
 -- Creates Blizzard's money input (gold, silver and copper boxes with their coins). Its boxes are
 -- named after it, so it needs a name of its own (Jukahama_...). Read it with
--- MoneyInputFrame_GetCopper, empty it with MoneyInputFrame_ResetMoney.
-function Style:CreateMoneyInput(parent, name)
+-- MoneyInputFrame_GetCopper, empty it with MoneyInputFrame_ResetMoney. With width, the three boxes
+-- share it (from the gold box's left to the copper box's right) as Blizzard's do, gold the widest.
+function Style:CreateMoneyInput(parent, name, width)
   if type(name) ~= "string" or not name:match("^Jukahama_") then
     error("Jukahama: Style:CreateMoneyInput(parent, name) needs a name starting Jukahama_", 2)
   end
-  return CreateFrame("Frame", name, parent, "MoneyInputFrameTemplate")
+  local input = CreateFrame("Frame", name, parent, "MoneyInputFrameTemplate")
+  if width then
+    local metrics = self.Money
+    local boxes = width - 2 * metrics.INPUT_BOX_GAP
+    local total = metrics.INPUT_GOLD_WIDTH + 2 * metrics.INPUT_COIN_WIDTH
+    input.gold:SetDesiredWidth(boxes * metrics.INPUT_GOLD_WIDTH / total)
+    input.silver:SetDesiredWidth(boxes * metrics.INPUT_COIN_WIDTH / total)
+    input.copper:SetDesiredWidth(boxes * metrics.INPUT_COIN_WIDTH / total)
+    input:SetWidth(width)
+  end
+  return input
 end
 
 -- Creates a font string in one of the Style fonts.
@@ -1413,6 +1461,147 @@ function Style:CreateSearchBox(parent)
   box:SetHeight(self.Toolbar.SEARCH_HEIGHT)
   box.Instructions:SetTextColor(unpack(self.Toolbar.PLACEHOLDER_COLOR))
   return box
+end
+
+-- Creates a search panel: a search box on a floating panel, the suggestions for what is typed
+-- dropping under it (the panel grows to hold them, over what lies below) and closing by themselves
+-- once the pointer has been off it a while. The arrow keys move the highlight, Enter or a click
+-- picks one: its name goes in the box and pick(entry) runs. find(text, matches) fills matches
+-- (emptied first) with the entries matching the typed text, best first; describe(entry) returns a
+-- suggestion's text, the text on its right, and optionally an icon (file ID or path) on its left. Returns the panel, with searchBox and matches, and
+-- its methods ShowMatches(keepEntry) (draws the matches again, the highlight kept on keepEntry),
+-- GetHighlighted() and Close() (closes the suggestions and leaves the box; the text stays). The
+-- caller places it.
+function Style:CreateSuggestionSearch(parent, padding, prompt, find, describe, pick)
+  local panel = CreateFrame("Frame", nil, parent, self.Templates.FLOATING_PANEL)
+  -- Clicks on the panel must not reach what lies under it (the map's panning).
+  panel:EnableMouse(true)
+  local matches, rows, highlighted = {}, {}, 1
+  panel.matches = matches
+  local maxRows, rowHeight = self.Suggestions.MAX_ROWS, self.List.ROW_HEIGHT
+  local restartAutoClose
+
+  -- Shows the best matches, the highlighted one marked, and sizes the panel to them; while any
+  -- show, they close by themselves once the pointer has been off the panel a while.
+  local function ShowRows()
+    local shown = math.min(#matches, maxRows)
+    if shown > 0 and restartAutoClose then
+      restartAutoClose()
+    end
+    for i, row in ipairs(rows) do
+      if i <= shown then
+        row.entry = matches[i]
+        local text, aside, icon = describe(matches[i])
+        row.label:SetText(text)
+        row.aside:SetText(aside or "")
+        row.icon:SetTexture(icon)
+        row.icon:SetShown(icon ~= nil)
+        -- The name starts after the icon, or where the box's text starts without one.
+        row.label:SetPoint("LEFT", icon and row.icon or row, icon and "RIGHT" or "LEFT",
+          icon and self.Layout.SPACING or self.Toolbar.SEARCH_INSET, 0)
+        self:SetRowSelected(row, i == highlighted)
+        row:Show()
+      else
+        row:Hide()
+      end
+    end
+    panel:SetHeight(padding * 2 + self.Toolbar.SEARCH_HEIGHT + shown * rowHeight)
+  end
+
+  function panel:ShowMatches(keepEntry)
+    highlighted = 1
+    for i = 1, math.min(#matches, maxRows) do
+      if matches[i] == keepEntry then
+        highlighted = i
+      end
+    end
+    ShowRows()
+  end
+
+  function panel:GetHighlighted()
+    return matches[highlighted]
+  end
+
+  function panel:Close()
+    wipe(matches)
+    ShowRows()
+    panel.searchBox:ClearFocus()
+  end
+
+  -- Picks a suggestion: its name in the box, the suggestions closed.
+  local function Pick(entry)
+    panel.searchBox:SetText(entry.name)
+    panel:Close()
+    pick(entry)
+  end
+
+  restartAutoClose = self:AutoClose(panel, nil, function()
+    return #matches > 0
+  end, function()
+    panel:Close()
+  end)
+
+  local box = self:CreateSearchBox(panel)
+  panel.searchBox = box
+  box:SetPoint("TOPLEFT", padding + self.Toolbar.SEARCH_INSET, -padding)
+  box:SetPoint("TOPRIGHT", -padding, -padding)
+  box.Instructions:SetText(prompt)
+  -- Typing updates the suggestions; text set by code (a picked entry) leaves them closed, except
+  -- that clearing the box always closes them.
+  box:HookScript("OnTextChanged", function(_, isUserInput)
+    local text = box:GetText()
+    if isUserInput or text == "" then
+      wipe(matches)
+      find(text, matches)
+      panel:ShowMatches()
+    end
+  end)
+  box:HookScript("OnEnterPressed", function()
+    if matches[highlighted] then
+      Pick(matches[highlighted])
+    end
+  end)
+  box:HookScript("OnArrowPressed", function(_, key)
+    local shown = math.min(#matches, maxRows)
+    if shown == 0 then
+      return
+    end
+    if key == "UP" then
+      highlighted = highlighted > 1 and highlighted - 1 or shown
+    elseif key == "DOWN" then
+      highlighted = highlighted < shown and highlighted + 1 or 1
+    end
+    ShowRows()
+  end)
+
+  local function OnRowClick(row)
+    Pick(row.entry)
+  end
+  for i = 1, maxRows do
+    local row = CreateFrame("Button", nil, panel)
+    row:SetHeight(rowHeight)
+    row:SetPoint("TOPLEFT", padding, -(padding + self.Toolbar.SEARCH_HEIGHT + (i - 1) * rowHeight))
+    row:SetPoint("RIGHT", -padding, 0)
+    -- The text on the right, whole; the name fills what is left and is cut short.
+    local aside = self:CreateText(row, "SMALL")
+    aside:SetPoint("RIGHT")
+    aside:SetJustifyH("RIGHT")
+    row.aside = aside
+    local icon = row:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(self.Suggestions.ICON_SIZE, self.Suggestions.ICON_SIZE)
+    icon:SetPoint("LEFT", self.Toolbar.SEARCH_INSET, 0)
+    row.icon = icon
+    local label = self:CreateText(row, "BODY")
+    label:SetPoint("RIGHT", aside, "LEFT", -self.Layout.SPACING, 0)
+    label:SetWordWrap(false)
+    row.label = label
+    self:SetUpRowHighlight(row)
+    row:SetScript("OnClick", OnRowClick)
+    row:Hide()
+    rows[i] = row
+  end
+  ShowRows()
+  return panel
 end
 
 -- Creates a scrolling area with Blizzard's scroll bar, which sits inside its right edge; returns
