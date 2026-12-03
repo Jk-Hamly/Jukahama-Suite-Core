@@ -52,9 +52,17 @@ ns.CREDITS = {
     name = "WoW Forever and WoW Classic client tables (from wago.tools)",
     use = "Where each instance portal stands, so every door of an instance has its own entrance "
       .. "(AreaTrigger), and every recipe a work order can ask for, with its materials "
-      .. "(SkillLineAbility, SpellReagents, SpellEffect, SpellName, ItemSparse).",
+      .. "(SkillLineAbility, SpellReagents, SpellEffect, SpellName, ItemSparse), and the flight "
+      .. "masters the map finds the player from inside instances (TaxiNodes).",
     licence = "Blizzard Entertainment's game data",
     url = "wago.tools",
+  },
+  {
+    name = "Dungeon Journal (by Exehn)",
+    use = "The idea of finding the player inside instances from the game's navigation distances "
+      .. "to flight masters; the map's way of doing it is written anew, with none of its code.",
+    licence = "Idea only, no code used",
+    url = "curseforge.com/wow/addons/dungeonjournal",
   },
   { name = "QuestieDB (WoW Forever)", through = "forever-db", licence = "GPL-3.0",
     url = "github.com/Questie/QuestieDB" },

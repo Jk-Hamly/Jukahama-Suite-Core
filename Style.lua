@@ -589,6 +589,9 @@ Style.Map = {
   INSTANCE_BOSS_GLOW_TEXCOORD = { 0.68945313, 0.81054688, 0.33300781, 0.39257813 },
   INSTANCE_BOSS_PORTRAIT_SHARE = 36 / 50,
   INSTANCE_BOSS_SCALE = 2,
+  -- The player's marker in their own instance, against a group member's on the world map (the
+  -- group members' size setting).
+  INSTANCE_PLAYER_SCALE = 1.75,
   -- The instance view's floor buttons, stacked top floor highest: each rectangle's size, how
   -- much it grows under the pointer, the gap between rows, the room for its name (1F, 2F...),
   -- its colour (r, g, b, a), the floor on show's, and its glow under the pointer (added).
