@@ -66,9 +66,10 @@ end
 
 -- Registers a module's whole options page for its browser window, with its icon in the options
 -- window's navigation: its title and description, the shared settings above, then a button that
--- puts the window back where it opens by default. The module needs Browser:CreateDefaults
+-- puts the window back where it opens by default. addOptions(layout), if given, adds the
+-- module's own settings after the shared ones. The module needs Browser:CreateDefaults
 -- settings, and its window, once made, in module.browser.
-function Browser:RegisterOptionsPage(module, title, description, icon)
+function Browser:RegisterOptionsPage(module, title, description, icon, addOptions)
   local Options = ns.Options
 
   -- Lets the module's window, if it has one yet, pick up a changed setting.
@@ -93,6 +94,9 @@ function Browser:RegisterOptionsPage(module, title, description, icon)
       Options:AddDescription(layout, description)
     end
     self:AddOptions(layout, { db = module.db, onChange = OnSettingChanged })
+    if addOptions then
+      addOptions(layout)
+    end
     Options:AddHeading(layout, L["Position"], "HEADER")
     Options:AddButton(layout, L["Reset window position"], OnResetClick,
       L["Puts the window back where it opens by default, beside where Blizzard's would be."])

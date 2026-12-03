@@ -825,6 +825,8 @@ Style.Book = {
 -- fulfilling page's filter menu, and the side tabs' icons.
 Style.WorkOrders = {
   LABEL_WIDTH = 100,
+  -- The browsing pages' refresh button, right of their search.
+  REFRESH_SIZE = 22,
   CONTROL_WIDTH = 280,
   ITEM_MENU_HEIGHT = 400,
   -- The work order form's cards (search, browse, agreement, selected item): the agreement's
@@ -846,10 +848,15 @@ Style.WorkOrders = {
   -- the faction's wax seal in the page's bottom-left corner (the suite's own art, in
   -- the core's Media).
   SEAL_SIZE = 76,
-  -- How far left of the page's edge the seal sits, and its tilt (radians, anticlockwise).
+  -- The seal on a browsing page's bottom-right corner, where a crafter's offer presses it.
+  OFFER_SEAL_SIZE = 96,
+  -- How far left of the page's edge the seal sits, and its tilt (radians, anticlockwise); on a
+  -- browsing page's bottom-right corner, where a crafter's offer presses it, as far right of the
+  -- edge and tilted the other way.
   SEAL_OFFSET_X = -12,
   SEAL_ROTATION = 0.2,
-  -- The seal's stamp as a work order posts: how large it starts, and how long it takes to land.
+  -- The seal's stamp as a work order posts or an offer is sent: how large it starts, and how long
+  -- it takes to land.
   SEAL_STAMP_SCALE = 1.8,
   SEAL_STAMP_SECONDS = 0.3,
   -- The item search's frame level over the page, so its suggestions drop over the cards below.
@@ -877,18 +884,17 @@ Style.WorkOrders = {
   RECIPE_ICON_SIZE = 18,
   FILTER_WIDTH = 160,
   -- The smaller, lighter word after a post's title (a service's recipe count, an order's
-  -- profession): in the lists a step under the entry's detail font, beside the detail page's big
-  -- title the entry's detail font; in a mid brown, lighter than the book's ink but clear on the
-  -- parchment.
+  -- profession), a step under the entry's detail font; in a mid brown, lighter than the book's ink
+  -- but clear on the parchment.
   ROW_ASIDE_FONT = "SystemFont_Small2",
-  DETAIL_ASIDE_FONT = "SystemFont_Med1",
   ROW_ASIDE_COLOR = { 0.33, 0.22, 0.11 },
-  -- The detail page's spacing: below the title (icon and name), between its lines (the note under
-  -- the info line), above the list's heading (a new section), and between the heading and list.
-  DETAIL_TITLE_GAP = 10,
-  DETAIL_LINE_GAP = 6,
-  DETAIL_SECTION_GAP = 16,
-  DETAIL_LIST_GAP = 8,
+  -- The browsing pages' right page, in cards under its heading, each as tall as what it shows: a
+  -- row of the agreement's card, how many lines its note may take, and the gap before the offers
+  -- (the client's, then the player's). The page's foot holds the Whisper button and, on the work
+  -- orders page, the faction's seal (always shown, stamped as an offer is sent).
+  DETAIL_ROW_HEIGHT = 20,
+  DETAIL_NOTE_LINES = 2,
+  DETAIL_SECTION_GAP = 12,
   -- Each of the three filter dropdowns in a row above the services' search (professions, fee,
   -- materials), so the three fit the page's width.
   SERVICE_FILTER_WIDTH = 132,
@@ -909,7 +915,8 @@ Style.WorkOrders = {
   CARD_LABEL_WIDTH = 80,
   CARD_CHECK_COLUMN = 150,
   CARD_NOTE_WIDTH = 300,
-  -- The browsing pages' Whisper button, wide enough for "Whisper" and a name with its realm.
+  -- The browsing pages' Whisper button, wide enough for "Whisper" and a name with its realm (a
+  -- work order's offer buttons, stacked above it, as wide).
   WHISPER_BUTTON_WIDTH = 220,
   TAB_ICONS = {
     post = 134332, -- interface/icons/inv_misc_note_06
@@ -1330,15 +1337,21 @@ function Style:CreateMoneyInput(parent, name, width)
   end
   local input = CreateFrame("Frame", name, parent, "MoneyInputFrameTemplate")
   if width then
-    local metrics = self.Money
-    local boxes = width - 2 * metrics.INPUT_BOX_GAP
-    local total = metrics.INPUT_GOLD_WIDTH + 2 * metrics.INPUT_COIN_WIDTH
-    input.gold:SetDesiredWidth(boxes * metrics.INPUT_GOLD_WIDTH / total)
-    input.silver:SetDesiredWidth(boxes * metrics.INPUT_COIN_WIDTH / total)
-    input.copper:SetDesiredWidth(boxes * metrics.INPUT_COIN_WIDTH / total)
-    input:SetWidth(width)
+    self:SetMoneyInputWidth(input, width)
   end
   return input
+end
+
+-- Shares a width among a money input's three boxes (from the gold box's left to the copper box's
+-- right) as Blizzard's do, gold the widest; for an input whose room changes with its parent.
+function Style:SetMoneyInputWidth(input, width)
+  local metrics = self.Money
+  local boxes = width - 2 * metrics.INPUT_BOX_GAP
+  local total = metrics.INPUT_GOLD_WIDTH + 2 * metrics.INPUT_COIN_WIDTH
+  input.gold:SetDesiredWidth(boxes * metrics.INPUT_GOLD_WIDTH / total)
+  input.silver:SetDesiredWidth(boxes * metrics.INPUT_COIN_WIDTH / total)
+  input.copper:SetDesiredWidth(boxes * metrics.INPUT_COIN_WIDTH / total)
+  input:SetWidth(width)
 end
 
 -- Creates a font string in one of the Style fonts.
